@@ -1,0 +1,88 @@
+import numpy as np
+from sklearn.datasets import make_circles
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
+from sklearn.metrics import accuracy_score
+
+# 1. Create make_circles dataset
+X, y = make_circles(
+    n_samples=1000,
+    noise=0.1,
+    factor=0.5,
+    random_state=42
+)
+
+# 2. Split into training and testing data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,
+    random_state=42
+)
+
+# 3. Test all three activations
+activations = ["relu", "logistic", "tanh"]
+
+print("Accuracy of each activation:\n")
+
+results = {}
+
+for activation in activations:
+
+    model = MLPClassifier(
+        hidden_layer_sizes=(8,),
+        activation=activation,
+        max_iter=2000,
+        random_state=42
+    )
+
+    model.fit(X_train, y_train)
+
+    y_pred = model.predict(X_test)
+
+    accuracy = accuracy_score(y_test, y_pred)
+
+    results[activation] = accuracy
+
+    print(activation, ":", round(accuracy * 100, 2), "%")
+
+
+# 4. Find the best activation
+best_activation = max(results, key=results.get)
+
+print("\nBest activation:", best_activation)
+
+
+# 5. Try 4, 8 and 16 hidden units
+print("\nAccuracy for different hidden units:")
+
+hidden_units = [4, 8, 16]
+
+best_accuracy = 0
+best_units = 0
+
+for units in hidden_units:
+
+    model = MLPClassifier(
+        hidden_layer_sizes=(units,),
+        activation=best_activation,
+        max_iter=2000,
+        random_state=42
+    )
+
+    model.fit(X_train, y_train)
+
+    y_pred = model.predict(X_test)
+
+    accuracy = accuracy_score(y_test, y_pred)
+
+    print(units, "hidden units:", round(accuracy * 100, 2), "%")
+
+    if accuracy > best_accuracy:
+        best_accuracy = accuracy
+        best_units = units
+
+
+print("\nBest combination:")
+print("Activation:", best_activation)
+print("Hidden units:", best_units)
+print("Accuracy:", round(best_accuracy * 100, 2), "%")
